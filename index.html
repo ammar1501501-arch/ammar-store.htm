@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عمار | متجر احترافي متقدم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--dark:#18281f;
+--green:#2f6b45;
+--light:#f3f6f3;
+--gold:#c6a75e;
+}
+
+body{
+margin:0;
+font-family:'Cairo',sans-serif;
+background:var(--light);
+}
+
+header{
+background:linear-gradient(90deg,var(--dark),var(--green));
+color:white;
+padding:15px 20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.logo{font-weight:900;font-size:20px}
+
+.user{
+background:var(--gold);
+padding:5px 12px;
+border-radius:20px;
+cursor:pointer;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:15px;
+border-radius:15px;
+box-shadow:0 8px 20px rgba(0,0,0,0.08);
+text-align:center;
+transition:0.3s;
+}
+
+.card:hover{transform:translateY(-6px)}
+
+.card img{width:100%;border-radius:10px}
+
+.price{color:var(--green);font-weight:bold}
+
+button{
+background:var(--dark);
+color:white;
+border:none;
+padding:8px 15px;
+border-radius:20px;
+cursor:pointer;
+margin-top:5px;
+}
+
+.cart{
+position:fixed;
+bottom:20px;
+left:20px;
+background:var(--dark);
+color:white;
+padding:12px 18px;
+border-radius:30px;
+cursor:pointer;
+}
+
+.panel{
+position:fixed;
+top:0;
+right:-100%;
+width:350px;
+height:100%;
+background:white;
+box-shadow:-5px 0 20px rgba(0,0,0,0.2);
+padding:20px;
+overflow:auto;
+transition:0.4s;
+}
+
+.panel.active{right:0}
+
+.admin{
+background:#eee;
+padding:10px;
+margin-top:15px;
+border-radius:10px;
+}
+
+.stats{
+margin-top:10px;
+font-size:14px;
+}
+
+footer{
+background:var(--dark);
+color:white;
+text-align:center;
+padding:10px;
+margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🌿 عمار للسدر</div>
+<div class="user" onclick="login()" id="userBox">تسجيل</div>
+</header>
+
+<section class="products" id="products"></section>
+
+<div class="cart" onclick="toggleCart()">
+🛒 (<span id="count">0</span>)
+</div>
+
+<div class="panel" id="cartPanel">
+<h3>سلة المشتريات</h3>
+<div id="cartItems"></div>
+<p><b>الإجمالي: <span id="total">0</span> ريال</b></p>
+<button onclick="checkout()">إرسال الطلب</button>
+
+<div class="admin">
+<h4>لوحة تحكم المدير</h4>
+<input id="newName" placeholder="اسم المنتج">
+<input id="newPrice" placeholder="السعر">
+<button onclick="addProduct()">إضافة منتج</button>
+
+<div class="stats">
+<p>عدد المنتجات: <span id="statProducts">0</span></p>
+<p>عدد الطلبات: <span id="statOrders">0</span></p>
+<p>إجمالي المبيعات: <span id="statSales">0</span> ريال</p>
+</div>
+</div>
+</div>
+
+<footer>© 2026 عمار للسدر الطبيعي</footer>
+
+<script>
+
+let products=JSON.parse(localStorage.getItem("products"))||[
+{name:"سدر طبيعي",price:39,img:"https://i.imgur.com/6X4K7kA.jpg"},
+{name:"حناء طبيعية",price:39,img:"https://i.imgur.com/V4b8Z9F.jpg"}
+];
+
+let cart=[];
+let orders=JSON.parse(localStorage.getItem("orders"))||0;
+let sales=JSON.parse(localStorage.getItem("sales"))||0;
+
+function renderProducts(){
+let html="";
+products.forEach((p,i)=>{
+html+=`
+<div class="card">
+<img src="${p.img}">
+<h4>${p.name}</h4>
+<p class="price">${p.price} ريال</p>
+<button onclick="addToCart(${i})">أضف للسلة</button>
+</div>`;
+});
+document.getElementById("products").innerHTML=html;
+document.getElementById("statProducts").innerText=products.length;
+}
+renderProducts();
+
+function addToCart(i){
+cart.push(products[i]);
+document.getElementById("count").innerText=cart.length;
+}
+
+function toggleCart(){
+document.getElementById("cartPanel").classList.toggle("active");
+}
+
+function checkout(){
+let total=0;
+cart.forEach(i=> total+=i.price);
+orders++;
+sales+=total;
+localStorage.setItem("orders",orders);
+localStorage.setItem("sales",sales);
+document.getElementById("statOrders").innerText=orders;
+document.getElementById("statSales").innerText=sales;
+cart=[];
+document.getElementById("count").innerText=0;
+alert("تم تسجيل الطلب (تجريبي)");
+}
+
+function addProduct(){
+let name=document.getElementById("newName").value;
+let price=parseInt(document.getElementById("newPrice").value);
+if(name && price){
+products.push({name,price,img:"https://i.imgur.com/6X4K7kA.jpg"});
+localStorage.setItem("products",JSON.stringify(products));
+renderProducts();
+}
+}
+
+function login(){
+let username=prompt("اكتب اسمك:");
+if(username){
+localStorage.setItem("user",username);
+document.getElementById("userBox").innerText=username;
+}
+}
+
+window.onload=()=>{
+let savedUser=localStorage.getItem("user");
+if(savedUser) document.getElementById("userBox").innerText=savedUser;
+document.getElementById("statOrders").innerText=orders;
+document.getElementById("statSales").innerText=sales;
+};
+
+</script>
+
+</body>
+</html>
